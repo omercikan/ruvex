@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>ruvex-core</module>
+        <module>ruvex-protocol</module>
     </modules>
 
     <properties>
