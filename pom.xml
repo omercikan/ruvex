@@ -11,6 +11,7 @@
     <modules>
         <module>ruvex-core</module>
         <module>ruvex-protocol</module>
+        <module>ruvex-server</module>
     </modules>
 
     <properties>

@@ -5,6 +5,8 @@
     <file url="file://$PROJECT_DIR$/ruvex-core/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ruvex-protocol/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/ruvex-protocol/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ruvex-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/ruvex-server/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
   </component>
