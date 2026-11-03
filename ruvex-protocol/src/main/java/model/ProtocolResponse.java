@@ -2,7 +2,7 @@ package model;
 
 public record ProtocolResponse(
         boolean success,
-        String value,
+        Object value,
         String error
 ) {
 }
