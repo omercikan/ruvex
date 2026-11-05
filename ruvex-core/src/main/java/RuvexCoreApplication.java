@@ -17,6 +17,9 @@ public class RuvexCoreApplication {
         ExistsCommandHandler existsHandler = new ExistsCommandHandler(store);
         DbSizeCommandHandler dbSizeHandler = new DbSizeCommandHandler(store);
         PingCommandHandler pingHandler = new PingCommandHandler();
+        ExpireCommandHandler expireHandler = new ExpireCommandHandler(store);
+        TtlCommandHandler ttlHandler = new TtlCommandHandler(store);
+        PersistCommandHandler persistHandler = new PersistCommandHandler(store);
 
         CommandDispatcher dispatcher = new CommandDispatcher(
                 setHandler,
@@ -24,7 +27,10 @@ public class RuvexCoreApplication {
                 deleteHandler,
                 existsHandler,
                 dbSizeHandler,
-                pingHandler
+                pingHandler,
+                expireHandler,
+                ttlHandler,
+                persistHandler
         );
 
         RuvexEngine engine = new RuvexEngine(dispatcher);
