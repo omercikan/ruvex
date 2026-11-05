@@ -12,6 +12,9 @@ public class CommandDispatcher {
     private final ExistsCommandHandler existsHandler;
     private final DbSizeCommandHandler dbSizeHandler;
     private final PingCommandHandler pingHandler;
+    private final ExpireCommandHandler expireHandler;
+    private final TtlCommandHandler ttlHandler;
+    private final PersistCommandHandler persistHandler;
 
     public CommandResult dispatch(Command command) {
         if (command == null || command.type() == null) {
@@ -25,6 +28,9 @@ public class CommandDispatcher {
             case EXISTS -> existsHandler.execute(command);
             case DBSIZE -> dbSizeHandler.execute(command);
             case PING -> pingHandler.execute(command);
+            case EXPIRE -> expireHandler.execute(command);
+            case TTL -> ttlHandler.execute(command);
+            case PERSIST -> persistHandler.execute(command);
         };
     }
 }

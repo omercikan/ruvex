@@ -7,4 +7,7 @@ public enum CommandType {
     EXISTS,
     DBSIZE,
     PING,
+    EXPIRE,
+    TTL,
+    PERSIST
 }
