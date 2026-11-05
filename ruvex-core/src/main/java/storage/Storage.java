@@ -11,4 +11,10 @@ public interface Storage {
     boolean exists(String key);
 
     long size();
+
+    boolean expire(String key, long seconds);
+
+    long ttl(String key);
+
+    boolean persist(String key);
 }
