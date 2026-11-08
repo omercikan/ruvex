@@ -41,8 +41,6 @@ public class ClientHandler implements Runnable {
 
         try {
             while (!clientSocket.isClosed()) {
-                input = new DataInputStream(clientSocket.getInputStream());
-
                 int length = input.readInt();
 
                 if (length < 0 || length > 1024 * 1024) {
@@ -61,7 +59,7 @@ public class ClientHandler implements Runnable {
                 try {
                     CommandResult result = engine.execute(
                             new Command(
-                                    CommandType.valueOf(request.command().toUpperCase()),
+                                    CommandType.valueOf(request.type().toUpperCase()),
                                     request.key(),
                                     request.value()
                             )
@@ -69,7 +67,7 @@ public class ClientHandler implements Runnable {
 
                     ProtocolResponse response = new ProtocolResponse(
                             result.isSuccess(),
-                            result.getValue() != null ? result.getValue().toString() : null,
+                            result.getValue(),
                             result.getError()
                     );
 
@@ -81,15 +79,17 @@ public class ClientHandler implements Runnable {
                     ProtocolResponse response = new ProtocolResponse(
                             false,
                             null,
-                            "Unknown command: " + request.command()
+                            "Unknown command: " + request.type()
                     );
 
                     output.write(encoder.encode(response));
                     output.flush();
                 }
             }
+        } catch (EOFException e) {
+            System.out.println("Client disconnected.");
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("Client connection error: " + e.getMessage());
         } finally {
             try {
                 clientSocket.close();

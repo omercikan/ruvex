@@ -1,7 +1,7 @@
 package model;
 
 public record ProtocolRequest(
-        String command,
+        String type,
         String key,
         String value
 ) {
