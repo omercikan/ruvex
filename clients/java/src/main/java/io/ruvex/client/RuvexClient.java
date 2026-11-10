@@ -55,6 +55,27 @@ public class RuvexClient implements AutoCloseable {
         return (String) response.value();
     }
 
+    public long ttl(String key) {
+        Command command = new Command(CommandType.TTL, key, null);
+
+        ServerResponse response = execute(command);
+        return ((Number) response.value()).longValue();
+    }
+
+    public boolean expire(String key, long seconds) {
+        Command command = new Command(CommandType.EXPIRE, key, String.valueOf(seconds));
+
+        ServerResponse response = execute(command);
+        return (Boolean) response.value();
+    }
+
+    public boolean persist(String key) {
+        Command command = new Command(CommandType.PERSIST, key, null);
+
+        ServerResponse response = execute(command);
+        return (Boolean) response.value();
+    }
+
     @Override
     public void close() throws IOException {
         connection.close();
