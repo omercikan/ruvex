@@ -5,28 +5,22 @@ import org.jline.reader.impl.*;
 import org.jline.terminal.*;
 import org.jline.terminal.impl.*;
 
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
 
 public class CliTerminal implements AutoCloseable {
 
-    private final Terminal terminal;
-    private final LineReader reader;
+    private final Scanner scanner = new Scanner(
+            System.in,
+            StandardCharsets.UTF_8
+    );
 
     private static final String BLUE = "\u001B[38;5;75m";
     private static final String RESET = "\u001B[0m";
 
-    public CliTerminal() throws IOException {
-        this.terminal = TerminalBuilder.builder()
-                .system(true)
-                .build();
-
-        this.reader = LineReaderBuilder.builder()
-                .terminal(terminal)
-                .build();
-    }
-
     public String readLine(String prompt) {
-        return reader.readLine(prompt);
+        System.out.print(prompt);
+        return scanner.nextLine();
     }
 
     public void printBanner() {
@@ -45,6 +39,5 @@ public class CliTerminal implements AutoCloseable {
 
     @Override
     public void close() throws Exception {
-        terminal.close();
     }
 }
