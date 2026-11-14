@@ -1,0 +1,47 @@
+package io.ruvex.cli;
+
+import io.ruvex.cli.command.CommandDispatcher;
+import io.ruvex.cli.command.CommandParser;
+import io.ruvex.cli.connection.RuvexConnection;
+import io.ruvex.cli.terminal.CliTerminal;
+
+import java.net.Socket;
+
+public class RuvexCliApplication {
+
+    public static void main(String[] args) {
+        CommandParser parser = new CommandParser();
+
+        try (
+                CliTerminal terminal = new CliTerminal();
+                RuvexConnection connection = new RuvexConnection()
+        ) {
+            CommandDispatcher dispatcher = new CommandDispatcher(connection);
+
+            terminal.printBanner();
+
+            while (true) {
+                Socket socket = connection.getSocket();
+                String connectedText = connection.isConnected() ? String.format("%s:%s>", socket.getInetAddress(), socket.getPort()) : "";
+
+                String line = terminal.readLine(connection.isConnected() ? connectedText : "ruvex> ");
+
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                String[] parts = parser.parse(line);
+
+
+                if (parts[0].equalsIgnoreCase("EXIT")) {
+                    break;
+                }
+
+                dispatcher.dispatch(parts);
+            }
+
+        } catch (Exception e) {
+            System.err.println("CLI error: " + e.getMessage());
+        }
+    }
+}
