@@ -6,7 +6,6 @@ import model.ProtocolRequest;
 import model.ProtocolResponse;
 
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 public class ProtocolEncoder {
