@@ -1,12 +1,8 @@
 package io.ruvex.client.internal;
 
-import lombok.Getter;
-
 import java.io.IOException;
-import java.net.ConnectException;
 import java.net.Socket;
 
-@Getter
 public class Connection implements AutoCloseable {
 
     private final Socket socket;
@@ -20,6 +16,10 @@ public class Connection implements AutoCloseable {
                     e
             );
         }
+    }
+
+    public Socket getSocket() {
+        return socket;
     }
 
     @Override
