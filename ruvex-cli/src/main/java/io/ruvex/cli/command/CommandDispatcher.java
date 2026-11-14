@@ -1,5 +1,6 @@
 package io.ruvex.cli.command;
 
+import io.ruvex.cli.command.handler.GetCommandHandler;
 import io.ruvex.cli.connection.RuvexConnection;
 import lombok.RequiredArgsConstructor;
 
@@ -10,6 +11,7 @@ import java.util.Map;
 public class CommandDispatcher {
 
     private final RuvexConnection connection;
+    private final GetCommandHandler getHandler;
 
     public void dispatch(String[] parts) {
         String command = parts.length > 0 ? parts[0].toUpperCase(Locale.ENGLISH) : "";
@@ -17,7 +19,7 @@ public class CommandDispatcher {
         switch (command) {
             case "CONNECT" -> connect(parts);
             case "DISCONNECT" -> disconnect();
-            case "GET" -> get(parts);
+            case "GET" -> getHandler.execute(parts);
             case "PING" -> ping();
             case "HELP" -> showHelp();
             case "EXIT" -> System.out.println("Exiting Ruvex CLI...");
@@ -47,30 +49,6 @@ public class CommandDispatcher {
         } catch (Exception e) {
             System.out.println("Disconnect failed: " + e.getMessage());
         }
-    }
-
-    private void get(String[] parts) {
-        if (parts.length != 2) {
-            System.out.println("Usage: GET <key>");
-        }
-
-        try {
-            CommandResult result = connection.send(Map.of(
-                            "type", "GET",
-                            "key", parts[1]
-                    )
-            );
-
-            if (result.success()) {
-                System.out.println(result.value());
-            } else {
-                System.out.println("Error: " + result.error());
-            }
-
-        } catch (Exception e) {
-            System.out.println("Get failed: " + e.getMessage());
-        }
-
     }
 
     private void ping() {

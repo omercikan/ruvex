@@ -2,6 +2,7 @@ package io.ruvex.cli;
 
 import io.ruvex.cli.command.CommandDispatcher;
 import io.ruvex.cli.command.CommandParser;
+import io.ruvex.cli.command.handler.GetCommandHandler;
 import io.ruvex.cli.connection.RuvexConnection;
 import io.ruvex.cli.terminal.CliTerminal;
 
@@ -16,7 +17,12 @@ public class RuvexCliApplication {
                 CliTerminal terminal = new CliTerminal();
                 RuvexConnection connection = new RuvexConnection()
         ) {
-            CommandDispatcher dispatcher = new CommandDispatcher(connection);
+            GetCommandHandler getHandler = new GetCommandHandler(connection);
+
+            CommandDispatcher dispatcher = new CommandDispatcher(
+                    connection,
+                    getHandler
+            );
 
             terminal.printBanner();
 
