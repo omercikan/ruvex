@@ -1,7 +1,5 @@
 package io.ruvex.cli.command.handler;
 
-import io.ruvex.cli.command.CommandResult;
-import io.ruvex.cli.connection.RuvexConnection;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
@@ -9,7 +7,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class SetCommandHandler implements CommandHandler {
 
-    private final RuvexConnection connection;
+    private final CommandExecutor executor;
 
     @Override
     public void execute(String[] parts) {
@@ -18,32 +16,23 @@ public class SetCommandHandler implements CommandHandler {
             return;
         }
 
-        try {
-            StringBuilder value = new StringBuilder();
+        StringBuilder value = new StringBuilder();
 
-            for (int i = 2; i < parts.length; i++) {
-                if (i > 2) {
-                    value.append(" ");
-                }
-
-                value.append(parts[i]);
+        for (int i = 2; i < parts.length; i++) {
+            if (i > 2) {
+                value.append(" ");
             }
 
-            CommandResult result = connection.send(Map.of(
-                            "type", "SET",
-                            "key", parts[1],
-                            "value", value.toString()
-                    )
-            );
-
-            if (result.success()) {
-                System.out.println(result.value());
-            } else {
-                System.out.println("Error: " + result.error());
-            }
-
-        } catch (Exception e) {
-            System.out.println("SET failed: " + e.getMessage());
+            value.append(parts[i]);
         }
+
+        executor.execute(
+                Map.of(
+                        "type", "SET",
+                        "key", parts[1],
+                        "value", value.toString()
+                ),
+                "SET"
+        );
     }
 }
