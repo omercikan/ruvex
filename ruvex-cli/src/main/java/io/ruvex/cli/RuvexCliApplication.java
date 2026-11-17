@@ -3,6 +3,7 @@ package io.ruvex.cli;
 import io.ruvex.cli.command.CommandDispatcher;
 import io.ruvex.cli.command.CommandParser;
 import io.ruvex.cli.command.handler.CommandHandler;
+import io.ruvex.cli.command.handler.DelCommandHandler;
 import io.ruvex.cli.command.handler.GetCommandHandler;
 import io.ruvex.cli.command.handler.SetCommandHandler;
 import io.ruvex.cli.connection.RuvexConnection;
@@ -23,7 +24,8 @@ public class RuvexCliApplication {
 
             Map<String, CommandHandler> handlers = Map.of(
                     "SET", new SetCommandHandler(connection),
-                    "GET", new GetCommandHandler(connection)
+                    "GET", new GetCommandHandler(connection),
+                    "DEL", new DelCommandHandler(connection)
             );
 
             CommandDispatcher dispatcher = new CommandDispatcher(
