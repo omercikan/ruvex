@@ -1,7 +1,6 @@
 package io.ruvex.cli.command;
 
-import io.ruvex.cli.command.handler.GetCommandHandler;
-import io.ruvex.cli.command.handler.SetCommandHandler;
+import io.ruvex.cli.command.handler.CommandHandler;
 import io.ruvex.cli.connection.RuvexConnection;
 import lombok.RequiredArgsConstructor;
 
@@ -12,8 +11,7 @@ import java.util.Map;
 public class CommandDispatcher {
 
     private final RuvexConnection connection;
-    private final GetCommandHandler getHandler;
-    private final SetCommandHandler setHandler;
+    private final Map<String, CommandHandler> handlers;
 
     public void dispatch(String[] parts) {
         String command = parts.length > 0 ? parts[0].toUpperCase(Locale.ENGLISH) : "";
@@ -21,12 +19,19 @@ public class CommandDispatcher {
         switch (command) {
             case "CONNECT" -> connect(parts);
             case "DISCONNECT" -> disconnect();
-            case "GET" -> getHandler.execute(parts);
-            case "SET" -> setHandler.execute(parts);
             case "PING" -> ping();
             case "HELP" -> showHelp();
             case "EXIT" -> System.out.println("Exiting Ruvex CLI...");
-            default -> System.out.println("Unknown command: " + command);
+            default -> {
+                CommandHandler commandHandler = handlers.get(command);
+
+                if (commandHandler == null) {
+                    System.out.println("Unknown command: " + command);
+                    return;
+                }
+
+                commandHandler.execute(parts);
+            }
         }
     }
 
