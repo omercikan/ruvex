@@ -24,7 +24,12 @@ public class RuvexCliApplication {
             Map<String, CommandHandler> handlers = Map.of(
                     "SET", new SetCommandHandler(executor),
                     "GET", new GetCommandHandler(executor),
-                    "DEL", new DelCommandHandler(executor)
+                    "DEL", new DelCommandHandler(executor),
+                    "EXISTS", new ExistsCommandHandler(executor),
+                    "DBSIZE", new DbSizeCommandHandler(executor),
+                    "EXPIRE", new ExpireCommandHandler(executor),
+                    "TTL", new TtlCommandHandler(executor),
+                    "PERSIST", new PersistCommandHandler(executor)
             );
 
             CommandDispatcher dispatcher = new CommandDispatcher(

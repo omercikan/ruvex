@@ -81,6 +81,14 @@ public class CommandDispatcher {
                   CONNECT <host> <port>  Connect to Ruvex server
                   DISCONNECT             Disconnect from server
                   PING                   Check connection status
+                  SET <key> <value>      Set key value
+                  GET <key>              Get key value
+                  DEL <key>              Delete key
+                  EXISTS <key>           Check if key exists
+                  DBSIZE                 Get total number of keys
+                  EXPIRE <key> <seconds> Set key expiration time
+                  TTL <key>              Get remaining time to live
+                  PERSIST <key>          Remove key expiration
                   HELP                   Show available commands
                   EXIT                   Exit CLI
                 """);
