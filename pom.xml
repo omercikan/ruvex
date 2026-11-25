@@ -12,6 +12,7 @@
         <module>ruvex-core</module>
         <module>ruvex-protocol</module>
         <module>ruvex-server</module>
+        <module>ruvex-benchmark</module>
     </modules>
 
     <properties>
