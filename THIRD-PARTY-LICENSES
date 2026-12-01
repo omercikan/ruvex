@@ -1,15 +1,38 @@
-THIRD-PARTY LICENSES
+# Third-Party Licenses
 
-This file lists third-party dependencies used by Ruvex.
+This file records the licenses of third-party dependencies explicitly declared in the Maven POM files and the Python packaging metadata included in this repository snapshot.
 
-==================================================
-1. PROJECT LOMBOK
-==================================================
+It is provided for informational purposes and does not replace the full license texts or notices distributed by the respective projects.
 
-Component: org.projectlombok:lombok
-Version: 1.18.48
-Website: https://projectlombok.org/
-License: MIT License
+This inventory covers declared dependencies and the main transitive components they are known to bring in. It is not a complete generated report: exact transitive versions are resolved by Maven at build time, and build plugins and their dependencies are excluded. Before distributing bundled binaries (for example a fat JAR), generate and review a complete dependency license report for the exact build.
+
+Ruvex itself is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`).
+
+---
+
+## Summary
+
+| Component | Version | License | Scope | Used in |
+|---|---|---|---|---|
+| Project Lombok | 1.18.48 | MIT | `provided` (compile-time only) | `ruvex-core`, `ruvex-server`, `ruvex-benchmark`, `clients/java`, `ruvex-cli` |
+| Jackson Databind | 2.20.1 | Apache-2.0 | compile | `ruvex-protocol`, `clients/java`, `ruvex-cli` |
+| OpenCSV | 4.1 | Apache-2.0 | compile | `ruvex-benchmark` |
+| JLine | 4.0.0 | BSD-3-Clause | compile | `ruvex-cli` |
+| JUnit Jupiter | 5.12.1 | EPL-2.0 | `test` | `ruvex-cli` tests |
+| Apache Maven Wrapper | 3.3.4 | Apache-2.0 | build tooling | `mvnw`, `mvnw.cmd`, `.mvn/` |
+| Python client (`clients/python`) | n/a | n/a | n/a | No third-party runtime dependencies (Python standard library only) |
+
+---
+
+## 1. Project Lombok
+
+- **Component:** `org.projectlombok:lombok`
+- **Version:** `1.18.48`
+- **Used in:** `ruvex-core`, `ruvex-server`, `ruvex-benchmark`, `clients/java`, `ruvex-cli`
+- **Scope:** `provided` (annotation processor; not packaged with Ruvex artifacts)
+- **Project URL:** https://projectlombok.org/
+- **License:** MIT License
+- **License URL:** https://github.com/projectlombok/lombok/blob/master/LICENSE
 
 Copyright (C) 2009-2021 The Project Lombok Authors.
 
@@ -31,22 +54,106 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Additional third-party license notices:
-https://github.com/projectlombok/lombok/blob/master/LICENSE
+---
 
-==================================================
-2. JACKSON
-==================================================
+## 2. Jackson Databind
 
-Components:
-com.fasterxml.jackson.core:jackson-databind:2.20.1
-com.fasterxml.jackson.core:jackson-core:2.20.1
-com.fasterxml.jackson.core:jackson-annotations:2.20
+- **Component:** `com.fasterxml.jackson.core:jackson-databind`
+- **Version:** `2.20.1`
+- **Used in:** `ruvex-protocol`, `clients/java`, `ruvex-cli`
+- **License:** Apache License 2.0
+- **Project URL:** https://github.com/FasterXML/jackson
+- **License URL:** https://www.apache.org/licenses/LICENSE-2.0
 
-Website: https://github.com/FasterXML/jackson
-License: Apache License 2.0
+Jackson Databind also brings in the following Jackson components transitively:
+
+| Component | Version | License |
+|---|---:|---|
+| `jackson-core` | `2.20.1` | Apache License 2.0 |
+| `jackson-annotations` | `2.20` | Apache License 2.0 |
 
 Jackson 2.x components are licensed under the Apache License, Version 2.0.
 
-Official license text:
-https://www.apache.org/licenses/LICENSE-2.0
+---
+
+## 3. OpenCSV
+
+- **Component:** `com.opencsv:opencsv`
+- **Version:** `4.1`
+- **Used in:** `ruvex-benchmark`
+- **License:** Apache License 2.0
+- **Project URL:** http://opencsv.sourceforge.net/
+- **License URL:** https://www.apache.org/licenses/LICENSE-2.0
+
+OpenCSV also brings in Apache Commons libraries transitively (for example Commons Lang, Commons Text, Commons BeanUtils, Commons Collections and Commons Logging). These are licensed under the Apache License 2.0. Exact versions are resolved by Maven at build time.
+
+---
+
+## 4. JLine
+
+- **Component:** `org.jline:jline`
+- **Version:** `4.0.0`
+- **Used in:** `ruvex-cli`
+- **License:** BSD 3-Clause License
+- **Project URL:** https://github.com/jline/jline3
+- **License URL:** https://github.com/jline/jline3/blob/master/LICENSE.txt
+
+JLine is distributed under the BSD 3-Clause License. If you redistribute JLine in binary form (for example inside a fat JAR), include JLine's own copyright notice and license text, which are available at the License URL above. In summary, the BSD 3-Clause License requires that:
+
+- redistributions of source code retain the copyright notice, the list of conditions and the disclaimer;
+- redistributions in binary form reproduce the copyright notice, the list of conditions and the disclaimer in the documentation or other materials provided with the distribution; and
+- the names of the copyright holder and its contributors are not used to endorse or promote derived products without specific prior written permission.
+
+---
+
+## 5. JUnit Jupiter
+
+- **Component:** `org.junit.jupiter:junit-jupiter`
+- **Version:** `5.12.1`
+- **Used in:** `ruvex-cli` tests
+- **Scope:** `test` (not packaged with Ruvex artifacts)
+- **License:** Eclipse Public License 2.0
+- **Project URL:** https://junit.org/junit5/
+- **License URL:** https://www.eclipse.org/legal/epl-2.0/
+
+JUnit Jupiter also brings in the following components transitively, all test-scoped:
+
+| Component | License |
+|---|---|
+| `junit-jupiter-api`, `junit-jupiter-params`, `junit-jupiter-engine` | Eclipse Public License 2.0 |
+| `junit-platform-commons`, `junit-platform-engine` | Eclipse Public License 2.0 |
+| `opentest4j` | Apache License 2.0 |
+| `apiguardian-api` | Apache License 2.0 |
+
+---
+
+## 6. Apache Maven Wrapper
+
+- **Component:** Apache Maven Wrapper scripts (`mvnw`, `mvnw.cmd`)
+- **Version:** `3.3.4`
+- **Used in:** repository root (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`)
+- **License:** Apache License 2.0 (license header present in the scripts)
+- **Project URL:** https://maven.apache.org/wrapper/
+
+The wrapper downloads Apache Maven (Apache License 2.0) on first use. It is build tooling and is not part of Ruvex's runtime artifacts.
+
+---
+
+## 7. Python client (`clients/python`)
+
+The Python SDK uses only the Python standard library at runtime and declares no third-party runtime dependencies. At build time it uses `setuptools` (MIT License), which is not distributed with the package.
+
+The Python package is licensed under the same Apache License 2.0 as the rest of Ruvex; a copy of the license is included in `clients/python/LICENSE`.
+
+---
+
+## License References
+
+- **MIT License:** https://opensource.org/license/mit/
+- **Apache License 2.0:** https://www.apache.org/licenses/LICENSE-2.0
+- **BSD 3-Clause License:** https://opensource.org/license/bsd-3-clause/
+- **Eclipse Public License 2.0:** https://www.eclipse.org/legal/epl-2.0/
+
+---
+
+This inventory reflects the dependencies and versions listed above. Dependency versions and license information should be reviewed again whenever the Maven POM files or the Python packaging metadata are updated.
