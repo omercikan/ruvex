@@ -16,6 +16,17 @@ target/
 .springBeans
 .sts4-cache
 
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Benchmark output
+benchmark-results.csv
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
@@ -31,3 +42,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# OS
+Thumbs.db
