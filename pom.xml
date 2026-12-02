@@ -15,6 +15,7 @@
         <module>ruvex-benchmark</module>
         <module>clients/java</module>
         <module>ruvex-cli</module>
+        <module>ruvex-persistence</module>
     </modules>
 
     <properties>
