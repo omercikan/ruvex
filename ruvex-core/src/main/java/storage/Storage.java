@@ -14,6 +14,8 @@ public interface Storage {
 
     boolean expire(String key, long seconds);
 
+    boolean expireAt(String key, long expiresAt);
+
     long ttl(String key);
 
     boolean persist(String key);

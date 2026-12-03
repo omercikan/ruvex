@@ -80,6 +80,20 @@ public class InMemoryStore implements Storage {
     }
 
     @Override
+    public boolean expireAt(String key, long expiresAt) {
+        if (!exists(key)) return false;
+
+        if (expiresAt <= System.currentTimeMillis()) {
+            delete(key);
+            return true;
+        }
+
+
+        expirationTimes.put(key, expiresAt);
+        return true;
+    }
+
+    @Override
     public long ttl(String key) {
         if (!exists(key)) {
             return -2;
