@@ -20,6 +20,12 @@
     <dependencies>
         <dependency>
             <groupId>io.ruvex</groupId>
+            <artifactId>ruvex-persistence</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.ruvex</groupId>
             <artifactId>ruvex-core</artifactId>
             <version>${project.version}</version>
         </dependency>
