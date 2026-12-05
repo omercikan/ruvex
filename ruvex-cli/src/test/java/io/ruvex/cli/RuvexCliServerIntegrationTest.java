@@ -3,12 +3,15 @@ package io.ruvex.cli;
 import io.ruvex.cli.command.CommandDispatcher;
 import io.ruvex.cli.command.handler.*;
 import io.ruvex.cli.connection.RuvexConnection;
+import io.ruvex.persistence.aof.AofWriter;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.net.ServerSocket;
+import java.nio.file.Path;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,8 +29,15 @@ class RuvexCliServerIntegrationTest {
     private static RuvexConnection connection;
     private static CommandDispatcher dispatcher;
 
+    @TempDir
+    static Path tempDir;
+
+    private static AofWriter aofWriter = null;
+
     @BeforeAll
     static void startServerAndConnect() throws Exception {
+        aofWriter = new AofWriter(tempDir.resolve("ruvex.aof"));
+
         serverPort = findFreePort();
         config.ServerConfig serverConfig = new config.ServerConfig(serverPort);
         decoder.ProtocolDecoder decoder = new decoder.ProtocolDecoder();
@@ -35,15 +45,15 @@ class RuvexCliServerIntegrationTest {
         storage.InMemoryStore store = new storage.InMemoryStore();
 
         command.CommandDispatcher serverDispatcher = new command.CommandDispatcher(
-                new command.handler.SetCommandHandler(store),
+                new command.handler.SetCommandHandler(store, aofWriter),
                 new command.handler.GetCommandHandler(store),
-                new command.handler.DeleteCommandHandler(store),
+                new command.handler.DeleteCommandHandler(store, aofWriter),
                 new command.handler.ExistsCommandHandler(store),
                 new command.handler.DbSizeCommandHandler(store),
                 new command.handler.PingCommandHandler(),
-                new command.handler.ExpireCommandHandler(store),
+                new command.handler.ExpireCommandHandler(store, aofWriter),
                 new command.handler.TtlCommandHandler(store),
-                new command.handler.PersistCommandHandler(store)
+                new command.handler.PersistCommandHandler(store, aofWriter)
         );
 
         engine.RuvexEngine engine = new engine.RuvexEngine(serverDispatcher);
@@ -80,12 +90,23 @@ class RuvexCliServerIntegrationTest {
             if (connection != null && connection.isConnected()) {
                 connection.disconnect();
             }
-        } catch (Exception ignored) {
+
+            if (server != null) {
+                server.stop();
+            }
+
+            if (serverThread != null) {
+                serverThread.join(1000);
+            }
+
+
+            if (aofWriter != null) {
+                aofWriter.close();
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to stop integration test server.", e);
         }
 
-        if (server != null) {
-            server.stop();
-        }
     }
 
     @BeforeEach
