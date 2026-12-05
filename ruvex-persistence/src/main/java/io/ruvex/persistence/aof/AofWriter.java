@@ -1,5 +1,6 @@
 package io.ruvex.persistence.aof;
 
+import aof.AofLog;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.BufferedWriter;
@@ -8,7 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-public class AofWriter implements AutoCloseable {
+public class AofWriter implements AutoCloseable, AofLog {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final BufferedWriter writer;
@@ -25,7 +26,7 @@ public class AofWriter implements AutoCloseable {
         );
     }
 
-    public void append(AofRecord record) throws IOException {
+    public synchronized void append(AofRecord record) throws IOException {
         String json = mapper.writeValueAsString(record);
 
         writer.write(json);
@@ -36,5 +37,25 @@ public class AofWriter implements AutoCloseable {
     @Override
     public void close() throws IOException {
         writer.close();
+    }
+
+    @Override
+    public void appendSet(String key, String value) throws IOException {
+        append(new AofRecord(AofCommand.SET, key, value, null));
+    }
+
+    @Override
+    public void appendDelete(String key) throws IOException {
+        append(new AofRecord(AofCommand.DEL, key, null, null));
+    }
+
+    @Override
+    public void appendExpire(String key, long expiresAt) throws IOException {
+        append(new AofRecord(AofCommand.EXPIRE, key, null, expiresAt));
+    }
+
+    @Override
+    public void appendPersist(String key) throws IOException {
+        append(new AofRecord(AofCommand.PERSIST, key, null, null));
     }
 }

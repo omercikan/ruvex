@@ -3,6 +3,7 @@ package io.ruvex.persistence.aof;
 import storage.Storage;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -13,10 +14,17 @@ public class AofRecovery implements AutoCloseable {
 
     public AofRecovery(Storage storage, Path path) throws IOException {
         this.storage = storage;
-        this.reader = new AofReader(path);
+
+        if (Files.exists(path)) {
+            this.reader = new AofReader(path);
+        } else {
+            this.reader = null;
+        }
     }
 
     public void recover() throws IOException {
+        if (reader == null) return;
+
         List<AofRecord> records = reader.readAll();
 
         for (AofRecord record : records) {
@@ -34,6 +42,8 @@ public class AofRecovery implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        reader.close();
+        if (reader != null) {
+            reader.close();
+        }
     }
 }
