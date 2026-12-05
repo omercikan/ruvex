@@ -1,14 +1,18 @@
 package command.handler;
 
+import aof.AofLog;
 import command.Command;
 import command.CommandResult;
 import lombok.RequiredArgsConstructor;
 import storage.InMemoryStore;
 
+import java.io.IOException;
+
 @RequiredArgsConstructor
 public class SetCommandHandler implements CommandHandler {
 
     private final InMemoryStore store;
+    private final AofLog aofLog;
 
     @Override
     public CommandResult execute(Command request) {
@@ -23,8 +27,12 @@ public class SetCommandHandler implements CommandHandler {
             return CommandResult.failure("Value cannot be null.");
         }
 
-        store.set(key, value.trim());
-
-        return CommandResult.success("OK");
+        try {
+            aofLog.appendSet(key, value.trim());
+            store.set(key, value.trim());
+            return CommandResult.success("OK");
+        } catch (IOException e) {
+            return CommandResult.failure("Failed to persist SET command.");
+        }
     }
 }
