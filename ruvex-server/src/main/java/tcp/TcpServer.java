@@ -59,7 +59,7 @@ public class TcpServer {
                 }
             }
         } catch (SocketException e) {
-            if (!serverSocket.isClosed()) {
+            if (serverSocket == null || !serverSocket.isClosed()) {
                 throw new RuntimeException("TCP server error", e);
             }
         } catch (IOException e) {
