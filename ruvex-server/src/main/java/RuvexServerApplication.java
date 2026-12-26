@@ -5,8 +5,9 @@ import config.ServerConfig;
 import decoder.ProtocolDecoder;
 import encoder.ProtocolEncoder;
 import engine.RuvexEngine;
+import aof.AofLock;
+import io.ruvex.persistence.aof.AofManager;
 import io.ruvex.persistence.aof.AofRecovery;
-import io.ruvex.persistence.aof.AofWriter;
 import storage.InMemoryStore;
 import tcp.TcpServer;
 
@@ -24,15 +25,15 @@ public class RuvexServerApplication {
         ProtocolEncoder encoder = new ProtocolEncoder();
 
         InMemoryStore store = new InMemoryStore();
+        AofLock aofLock = new AofLock();
         Path aofPath = Path.of("data", "ruvex.aof");
 
-        try (
-                AofRecovery recovery = new AofRecovery(store, aofPath);
-                AofWriter aofWriter = new AofWriter(aofPath)
-        ) {
+        try (AofManager aofManager = new AofManager(aofPath, store, aofLock)) {
+            AofRecovery recovery = new AofRecovery(store, aofPath);
+
             recovery.recover();
 
-            RuvexEngine engine = getEngine(store, aofWriter);
+            RuvexEngine engine = getEngine(store, aofManager, aofLock);
 
             TcpServer tcpServer = new TcpServer(
                     serverConfig,
@@ -47,16 +48,16 @@ public class RuvexServerApplication {
         }
     }
 
-    private static RuvexEngine getEngine(InMemoryStore store, AofLog aofLog) {
-        SetCommandHandler setHandler = new SetCommandHandler(store, aofLog);
+    private static RuvexEngine getEngine(InMemoryStore store, AofLog aofLog, AofLock lock) {
+        SetCommandHandler setHandler = new SetCommandHandler(store, aofLog, lock);
         GetCommandHandler getHandler = new GetCommandHandler(store);
-        DeleteCommandHandler deleteHandler = new DeleteCommandHandler(store, aofLog);
+        DeleteCommandHandler deleteHandler = new DeleteCommandHandler(store, aofLog, lock);
         ExistsCommandHandler existsHandler = new ExistsCommandHandler(store);
         DbSizeCommandHandler dbSizeHandler = new DbSizeCommandHandler(store);
         PingCommandHandler pingHandler = new PingCommandHandler();
-        ExpireCommandHandler expireHandler = new ExpireCommandHandler(store, aofLog);
+        ExpireCommandHandler expireHandler = new ExpireCommandHandler(store, aofLog, lock);
         TtlCommandHandler ttlHandler = new TtlCommandHandler(store);
-        PersistCommandHandler persistHandler = new PersistCommandHandler(store, aofLog);
+        PersistCommandHandler persistHandler = new PersistCommandHandler(store, aofLog, lock);
 
         CommandDispatcher dispatcher = new CommandDispatcher(
                 setHandler,

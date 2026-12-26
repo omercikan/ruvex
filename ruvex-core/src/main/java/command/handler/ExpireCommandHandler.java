@@ -1,6 +1,7 @@
 
 package command.handler;
 
+import aof.AofLock;
 import aof.AofLog;
 import command.Command;
 import command.CommandResult;
@@ -14,6 +15,7 @@ public class ExpireCommandHandler implements CommandHandler {
 
     private final InMemoryStore store;
     private final AofLog aofLog;
+    private final AofLock lock;
 
     @Override
     public CommandResult execute(Command command) {
@@ -23,6 +25,7 @@ public class ExpireCommandHandler implements CommandHandler {
             return CommandResult.failure("Key cannot be empty.");
         }
 
+        lock.lock();
         try {
             long seconds = Long.parseLong(command.value());
             long expiresAt = Math.addExact(
@@ -31,8 +34,9 @@ public class ExpireCommandHandler implements CommandHandler {
             );
 
             aofLog.appendExpire(key, expiresAt);
-
             boolean expired = store.expireAt(key, expiresAt);
+
+            aofLog.checkRewriteCondition();
 
             return CommandResult.success(expired);
 
@@ -42,6 +46,8 @@ public class ExpireCommandHandler implements CommandHandler {
             return CommandResult.failure("Expiration time is out of range.");
         } catch (IOException e) {
             return CommandResult.failure("Failed to persist EXPIRE command.");
+        } finally {
+            lock.unlock();
         }
     }
 }
