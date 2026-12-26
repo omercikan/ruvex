@@ -11,64 +11,60 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AofReader implements AutoCloseable {
+public class AofReader  {
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final BufferedReader reader;
     private final Path path;
 
-    public AofReader(Path path) throws IOException {
+    public AofReader(Path path) {
         this.path = path;
-        this.reader = Files.newBufferedReader(this.path);
     }
 
     public List<AofRecord> readAll() throws IOException {
         List<AofRecord> records = new ArrayList<>();
-        String line;
 
-        while ((line = reader.readLine()) != null) {
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            String line;
 
-            try {
-                AofRecord record = mapper.readValue(line, AofRecord.class);
-                records.add(record);
-            } catch (JsonProcessingException e) {
-                String nextLine = reader.readLine();
+            while ((line = reader.readLine()) != null) {
 
-                if (nextLine == null) {
-                    try (RandomAccessFile raf = new RandomAccessFile(this.path.toFile(), "rw")) {
-                        long position = raf.length() - 1;
+                try {
+                    AofRecord record = mapper.readValue(line, AofRecord.class);
+                    records.add(record);
+                } catch (JsonProcessingException e) {
+                    String nextLine = reader.readLine();
 
-                        while (position >= 0) {
-                            raf.seek(position);
+                    if (nextLine == null) {
+                        try (RandomAccessFile raf = new RandomAccessFile(this.path.toFile(), "rw")) {
+                            long position = raf.length() - 1;
 
-                            if (raf.readByte() != '\n') break;
+                            while (position >= 0) {
+                                raf.seek(position);
 
-                            position--;
-                        }
+                                if (raf.readByte() != '\n') break;
 
-                        while (position >= 0) {
-                            raf.seek(position);
-
-                            if (raf.readByte() == '\n') {
-                                break;
+                                position--;
                             }
 
-                            position--;
-                        }
+                            while (position >= 0) {
+                                raf.seek(position);
 
-                        raf.setLength(position + 1);
+                                if (raf.readByte() == '\n') {
+                                    break;
+                                }
+
+                                position--;
+                            }
+
+                            raf.setLength(position + 1);
+                        }
+                    } else {
+                        throw new IOException("Corrupted AOF record found before end of file.", e);
                     }
-                } else {
-                    throw new IOException("Corrupted AOF record found before end of file.", e);
                 }
             }
         }
 
         return records;
-    }
-
-    @Override
-    public void close() throws IOException {
-        reader.close();
     }
 }

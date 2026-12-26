@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-public class AofRecovery implements AutoCloseable {
+public class AofRecovery {
 
     private final Storage storage;
     private final AofReader reader;
@@ -32,18 +32,17 @@ public class AofRecovery implements AutoCloseable {
             String value = record.value();
 
             switch (record.command()) {
-                case SET -> storage.set(key, value);
+                case SET -> {
+                    storage.set(key, value);
+
+                    if (record.expiresAt() != null) {
+                        storage.expireAt(key, record.expiresAt());
+                    }
+                }
                 case DEL -> storage.delete(key);
                 case EXPIRE -> storage.expireAt(key, record.expiresAt());
                 case PERSIST -> storage.persist(key);
             }
-        }
-    }
-
-    @Override
-    public void close() throws IOException {
-        if (reader != null) {
-            reader.close();
         }
     }
 }

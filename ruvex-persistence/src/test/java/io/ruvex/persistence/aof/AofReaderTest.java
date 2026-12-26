@@ -34,11 +34,10 @@ public class AofReaderTest {
                         "{\"command\":\"DEL\",\"key\":\"name\",\"value\":null,\"expiresAt\":null}\n"
         );
 
-        try (AofReader aofReader = new AofReader(path)) {
-            List<AofRecord> records = aofReader.readAll();
+        AofReader aofReader = new AofReader(path);
+        List<AofRecord> records = aofReader.readAll();
 
-            assertEquals(2, records.size());
-        }
+        assertEquals(2, records.size());
     }
 
     @Test
@@ -52,9 +51,8 @@ public class AofReaderTest {
                         "{\"command\":\"SET\",\"key\":\"username\",\"value\":\n"
         );
 
-        try (AofRecovery recovery = new AofRecovery(storage, path)) {
-            recovery.recover();
-        }
+        AofRecovery recovery = new AofRecovery(storage, path);
+        recovery.recover();
 
         String content = Files.readString(path);
 
@@ -71,9 +69,8 @@ public class AofReaderTest {
                 "{\"command\":\"SET\",\"key\":\"name\",\"value\":\"Omer\",\"expiresAt\":null}\n" +
                         "{\"command\":\"SET\",\"key\":\"project\",\"value\":\"Ruvex\",\"expiresAt\":null}\n");
 
-        try (AofRecovery recovery = new AofRecovery(storage, path)) {
-            recovery.recover();
-        }
+        AofRecovery recovery = new AofRecovery(storage, path);
+        recovery.recover();
 
         String content = Files.readString(path);
 
@@ -89,9 +86,8 @@ public class AofReaderTest {
                 "{\"command\":\"SET\",\"key\":\"name\",\"value\":\"Omer\",\"expiresAt\":null}\n" +
                         "{\"command\":\"SET\",\"key\":\"project\",\"value\":\"Ruvex\",\"expiresAt\":null}");
 
-        try (AofRecovery recovery = new AofRecovery(storage, path)) {
-            recovery.recover();
-        }
+        AofRecovery recovery = new AofRecovery(storage, path);
+        recovery.recover();
 
         String content = Files.readString(path);
 
@@ -109,9 +105,8 @@ public class AofReaderTest {
                         "{\"command\":\"SET\",\"key\":\"project\",\"value\":\"Ruvex\",\"expiresAt\":null}");
 
 
-        try (AofRecovery recovery = new AofRecovery(storage, path)) {
-            assertThrows(IOException.class, recovery::recover);
-        }
+        AofRecovery recovery = new AofRecovery(storage, path);
+        assertThrows(IOException.class, recovery::recover);
     }
 
     @Test
@@ -127,9 +122,8 @@ public class AofReaderTest {
 
         String originalContent = Files.readString(path);
 
-        try (AofRecovery recovery = new AofRecovery(storage, path)) {
-            assertThrows(IOException.class, recovery::recover);
-        }
+        AofRecovery recovery = new AofRecovery(storage, path);
+        assertThrows(IOException.class, recovery::recover);
 
         String content = Files.readString(path);
 
