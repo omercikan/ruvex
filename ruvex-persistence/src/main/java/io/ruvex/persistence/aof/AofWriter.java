@@ -1,6 +1,5 @@
 package io.ruvex.persistence.aof;
 
-import aof.AofLog;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.BufferedWriter;
@@ -9,21 +8,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-public class AofWriter implements AutoCloseable, AofLog {
+public class AofWriter implements AutoCloseable {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final BufferedWriter writer;
 
     public AofWriter(Path path) throws IOException {
+        this(path, true);
+    }
+
+    public AofWriter(Path path, boolean append) throws IOException {
         if (path.getParent() != null) {
             Files.createDirectories(path.getParent());
         }
 
-        this.writer = Files.newBufferedWriter(
-                path,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND
-        );
+        if (append) {
+            this.writer = Files.newBufferedWriter(
+                    path,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+        } else {
+            this.writer = Files.newBufferedWriter(
+                    path,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+        }
     }
 
     public synchronized void append(AofRecord record) throws IOException {
@@ -34,27 +45,22 @@ public class AofWriter implements AutoCloseable, AofLog {
         writer.flush();
     }
 
-    @Override
     public void close() throws IOException {
         writer.close();
     }
 
-    @Override
     public void appendSet(String key, String value) throws IOException {
         append(new AofRecord(AofCommand.SET, key, value, null));
     }
 
-    @Override
     public void appendDelete(String key) throws IOException {
         append(new AofRecord(AofCommand.DEL, key, null, null));
     }
 
-    @Override
     public void appendExpire(String key, long expiresAt) throws IOException {
         append(new AofRecord(AofCommand.EXPIRE, key, null, expiresAt));
     }
 
-    @Override
     public void appendPersist(String key) throws IOException {
         append(new AofRecord(AofCommand.PERSIST, key, null, null));
     }

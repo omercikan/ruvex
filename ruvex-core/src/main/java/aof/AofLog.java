@@ -11,4 +11,6 @@ public interface AofLog {
     void appendExpire(String key, long expiresAt) throws IOException;
 
     void appendPersist(String key) throws IOException;
+
+    void checkRewriteCondition() throws IOException;
 }

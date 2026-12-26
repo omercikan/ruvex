@@ -1,10 +1,16 @@
 package storage;
 
+import lombok.Getter;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryStore implements Storage {
+
+    @Getter
     private final Map<String, String> data = new ConcurrentHashMap<>();
+
+    @Getter
     private final Map<String, Long> expirationTimes = new ConcurrentHashMap<>();
 
     @Override
